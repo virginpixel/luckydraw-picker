@@ -323,7 +323,7 @@ export default function DrawPage() {
               >
                 {state.available.length === 1
                   ? "Mark absent and finish"
-                  : "Remove and retake"}
+                  : "Absent – redraw"}
               </button>
             </>
           ) : null}
