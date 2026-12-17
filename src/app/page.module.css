@@ -125,7 +125,7 @@
 
 .field label {
   color: var(--text);
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 650;
 }
 
@@ -135,7 +135,6 @@
   padding: 0 15px;
   border: 1px solid var(--line-strong);
   border-radius: 12px;
-  outline: 0;
   background: var(--surface);
   color: var(--text);
   font-size: 16px;
@@ -172,13 +171,13 @@
 }
 
 .configShell {
-  width: min(100%, 1040px);
+  width: min(100%, 1180px);
   margin: auto;
-  padding: clamp(48px, 8vw, 112px) clamp(20px, 5vw, 64px);
+  padding: clamp(40px, 6vw, 88px) clamp(20px, 5vw, 64px);
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(320px, 0.72fr);
-  align-items: start;
-  gap: clamp(48px, 8vw, 108px);
+  grid-template-columns: minmax(0, 1fr) minmax(420px, 500px);
+  align-items: center;
+  gap: clamp(40px, 6vw, 96px);
 }
 
 .configIntro h1 {
@@ -198,7 +197,7 @@
 }
 
 .configPanel {
-  padding: clamp(24px, 4vw, 38px);
+  padding: clamp(24px, 3.2vw, 40px);
   border: 1px solid var(--line);
   border-radius: 12px;
   background: var(--surface);
@@ -215,8 +214,8 @@
 
 .modeSelector button {
   min-width: 0;
-  min-height: 54px;
-  padding: 8px 5px;
+  min-height: 66px;
+  padding: 10px 8px;
   display: grid;
   place-items: center;
   align-content: center;
@@ -226,7 +225,7 @@
   background: transparent;
   color: var(--muted);
   font: inherit;
-  font-size: 11px;
+  font-size: 14px;
   font-weight: 650;
   cursor: pointer;
   transition: background-color 180ms ease, color 180ms ease,
@@ -236,10 +235,10 @@
 .modeSelector button span {
   overflow: hidden;
   max-width: 100%;
-  font-size: 8px;
+  font-size: 12px;
   font-weight: 520;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  line-height: 1.25;
+  text-align: center;
 }
 
 .modeSelector button[aria-pressed="true"] {
@@ -252,15 +251,15 @@
 }
 
 .modePanel {
-  min-height: 208px;
-  padding-top: 26px;
+  min-height: 0;
+  padding-top: 24px;
 }
 
 .textareaLabel,
 .rangeHeading label {
   display: block;
   color: var(--text);
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 650;
 }
 
@@ -272,7 +271,6 @@
   resize: vertical;
   border: 1px solid var(--line-strong);
   border-radius: 12px;
-  outline: 0;
   background: var(--background);
   color: var(--text);
   font: inherit;
@@ -303,7 +301,6 @@
   padding: 0 10px;
   border: 1px solid var(--line-strong);
   border-radius: 10px;
-  outline: 0;
   background: var(--background);
   color: var(--text);
   font: inherit;
@@ -325,7 +322,7 @@
   justify-content: space-between;
   color: var(--muted);
   font-family: var(--font-geist-mono);
-  font-size: 9px;
+  font-size: 12px;
 }
 
 .configPanel .primaryButton {
@@ -359,7 +356,7 @@
 
 .configSummary span {
   color: var(--muted);
-  font-size: 11px;
+  font-size: 13px;
 }
 
 .configSummary strong {
@@ -417,16 +414,31 @@
 .drawIdentity span {
   max-width: min(52vw, 560px);
   overflow: hidden;
-  font-size: 14px;
+  font-size: clamp(15px, 1.4vw, 20px);
   font-weight: 680;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .drawIdentity strong {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
   color: var(--muted);
-  font-size: 10px;
+  font-size: 13px;
   font-weight: 540;
+}
+
+.sampleTag {
+  padding: 2px 8px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  color: var(--text);
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 620;
 }
 
 .drawHeader .poolCount {
@@ -446,7 +458,7 @@
 }
 
 .publicStage {
-  min-height: min(680px, calc(100dvh - 72px));
+  min-height: max(560px, calc(100dvh - 72px));
   padding: 30px clamp(20px, 6vw, 88px) 52px;
   display: grid;
   grid-template-rows: auto 1fr auto auto;
@@ -493,13 +505,14 @@
 }
 
 .restartConfirm strong {
-  font-size: 13px;
+  font-size: 16px;
   font-weight: 650;
 }
 
 .restartConfirm span {
   color: var(--muted);
-  font-size: 11px;
+  font-size: 14px;
+  line-height: 1.4;
 }
 
 .restartConfirm > div:last-child {
@@ -507,15 +520,17 @@
   gap: 8px;
 }
 
-.restartConfirm .primaryButton,
+.restartConfirm .dangerButton,
 .restartConfirm .secondaryButton {
-  min-height: 40px;
+  min-width: 120px;
+  min-height: 48px;
+  font-size: 15px;
 }
 
 .drawError {
   margin-top: 14px;
   color: var(--error);
-  font-size: 12px;
+  font-size: 15px;
   text-align: center;
 }
 
@@ -578,14 +593,14 @@
 
 .eventIdentity > span {
   color: var(--muted);
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 520;
 }
 
 .eventIdentity strong {
   max-width: min(38vw, 360px);
   overflow: hidden;
-  font-size: 13px;
+  font-size: 15px;
   font-weight: 680;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -596,19 +611,20 @@
   gap: 6px;
   align-items: baseline;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 14px;
 }
 
 .poolCount strong {
   color: var(--text);
-  font-size: 14px;
+  font-size: 20px;
 }
 
 .resetButton,
 .importButton,
 .sampleButton,
 .primaryButton,
-.secondaryButton {
+.secondaryButton,
+.dangerButton {
   border: 0;
   font: inherit;
   cursor: pointer;
@@ -626,13 +642,19 @@
 }
 
 .resetButton {
-  padding: 9px 13px;
+  min-height: 44px;
+  padding: 0 16px;
   border: 1px solid var(--line-strong);
   border-radius: 12px;
   background: transparent;
   color: var(--text);
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 620;
+}
+
+.resetButton:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
 }
 
 .workspace {
@@ -655,7 +677,7 @@
   margin-bottom: 18px;
   color: var(--muted);
   font-family: var(--font-geist-mono);
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 650;
   letter-spacing: 0.16em;
   text-transform: uppercase;
@@ -696,7 +718,7 @@
   background: var(--surface-strong);
   color: var(--muted);
   font-family: var(--font-geist-mono);
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 700;
 }
 
@@ -709,7 +731,7 @@
 .fileMeta strong {
   overflow: hidden;
   color: var(--text);
-  font-size: 13px;
+  font-size: 15px;
   font-weight: 620;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -717,7 +739,7 @@
 
 .fileMeta div span {
   color: var(--muted);
-  font-size: 11px;
+  font-size: 13px;
 }
 
 .fileInput {
@@ -732,11 +754,11 @@
 
 .importButton {
   width: 100%;
-  min-height: 44px;
+  min-height: 48px;
   border-radius: 12px;
   background: var(--ink);
   color: var(--page-white);
-  font-size: 13px;
+  font-size: 15px;
   font-weight: 650;
 }
 
@@ -747,7 +769,7 @@
 }
 
 .sampleButton {
-  min-height: 44px;
+  min-height: 48px;
   padding: 0 12px;
   display: grid;
   place-items: center;
@@ -755,7 +777,7 @@
   border-radius: 12px;
   background: transparent;
   color: var(--text);
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 650;
   text-align: center;
   text-decoration: none;
@@ -764,7 +786,7 @@
 .helperText,
 .error {
   margin-top: 10px;
-  font-size: 11px;
+  font-size: 13px;
   line-height: 1.45;
 }
 
@@ -787,8 +809,9 @@
 .statusRow {
   justify-content: flex-end;
   gap: 20px;
+  min-height: 22px;
   color: var(--muted);
-  font-size: 11px;
+  font-size: clamp(14px, 1.3vw, 18px);
 }
 
 .stage {
@@ -816,10 +839,10 @@
 
 .drawnEntrant p,
 .rollingEntrant p {
-  margin-bottom: 10px;
+  margin-bottom: 14px;
   color: var(--muted);
   font-family: var(--font-geist-mono);
-  font-size: 10px;
+  font-size: clamp(13px, 1.5vw, 20px);
   font-weight: 650;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -829,7 +852,7 @@
 .rollingEntrant strong {
   color: var(--text);
   font-family: var(--font-geist-mono);
-  font-size: clamp(88px, 12vw, 168px);
+  font-size: clamp(96px, min(30vh, 22vw), 380px);
   font-weight: 650;
   line-height: 0.92;
   letter-spacing: -0.09em;
@@ -839,7 +862,7 @@
 .rollingEntrant span {
   margin-top: 22px;
   color: var(--muted);
-  font-size: clamp(18px, 2vw, 25px);
+  font-size: clamp(22px, 3.4vw, 52px);
   font-weight: 520;
   letter-spacing: -0.03em;
 }
@@ -855,7 +878,7 @@
 .readyNumber {
   color: var(--line-strong);
   font-family: var(--font-geist-mono);
-  font-size: clamp(100px, 12vw, 160px);
+  font-size: clamp(100px, min(24vh, 16vw), 280px);
   font-weight: 600;
   line-height: 0.9;
 }
@@ -872,7 +895,7 @@
 .completeState p {
   margin-top: 10px;
   color: var(--muted);
-  font-size: 13px;
+  font-size: clamp(15px, 1.4vw, 20px);
 }
 
 .completeState > span {
@@ -891,18 +914,32 @@
 }
 
 .primaryButton,
-.secondaryButton {
-  min-width: 148px;
-  min-height: 50px;
-  padding: 0 22px;
+.secondaryButton,
+.dangerButton {
+  min-width: 160px;
+  min-height: 54px;
+  padding: 0 24px;
   border-radius: 12px;
-  font-size: 13px;
+  font-size: 16px;
   font-weight: 680;
 }
 
-.stopButton {
-  min-width: 180px;
-  font-size: 15px;
+.publicStage .controls .primaryButton,
+.publicStage .controls > .secondaryButton {
+  min-width: 200px;
+  min-height: 62px;
+  font-size: clamp(17px, 1.5vw, 21px);
+}
+
+.publicStage .controls .stopButton {
+  min-width: 240px;
+}
+
+.dangerButton {
+  border: 0;
+  background: var(--danger);
+  color: var(--danger-ink);
+  cursor: pointer;
 }
 
 .primaryButton {
@@ -921,12 +958,13 @@
 }
 
 .winnersHeading {
-  justify-content: space-between;
+  justify-content: center;
   margin-bottom: 22px;
+  text-align: center;
 }
 
 .winnersHeading h2 {
-  font-size: 20px;
+  font-size: 24px;
   font-weight: 620;
   letter-spacing: -0.035em;
 }
@@ -934,7 +972,7 @@
 .winnersHeading p {
   margin-top: 4px;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 14px;
 }
 
 .winnersHeading > span {
@@ -944,9 +982,16 @@
 }
 
 .winnerGrid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+  --winner-width: 260px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
   gap: 12px;
+}
+
+.winnerGrid > .winnerSlot {
+  flex: 0 1 var(--winner-width);
+  min-width: min(100%, 140px);
 }
 
 .winnerSlot {
@@ -972,12 +1017,12 @@
   left: 16px;
   color: var(--muted);
   font-family: var(--font-geist-mono);
-  font-size: 10px;
+  font-size: 13px;
 }
 
 .winnerSlot > p {
   color: var(--muted);
-  font-size: 12px;
+  font-size: 15px;
   text-align: center;
 }
 
@@ -996,7 +1041,7 @@
   overflow-wrap: anywhere;
   color: var(--text);
   font-family: var(--font-geist-mono);
-  font-size: clamp(24px, 3.5vw, 32px);
+  font-size: var(--winner-number, clamp(28px, 3.5vw, 44px));
   font-weight: 620;
   letter-spacing: -0.055em;
   line-height: 1;
@@ -1007,7 +1052,7 @@
   max-width: 100%;
   overflow-wrap: anywhere;
   color: var(--muted);
-  font-size: 12px;
+  font-size: var(--winner-name, 15px);
   line-height: 1.35;
   text-align: center;
 }
@@ -1129,8 +1174,9 @@
   }
 
   .resetButton {
-    padding: 8px 10px;
-    font-size: 11px;
+    min-height: 40px;
+    padding: 0 10px;
+    font-size: 13px;
   }
 
   .eventIdentity strong {
@@ -1151,9 +1197,24 @@
   }
 
   .primaryButton,
-  .secondaryButton {
+  .secondaryButton,
+  .publicStage .controls .primaryButton,
+  .publicStage .controls > .secondaryButton {
     min-width: 0;
     flex: 1;
+  }
+
+  .presentButton {
+    display: none;
+  }
+
+  .winnerGrid > .winnerSlot {
+    flex: 1 1 calc(50% - 6px);
+    min-width: 0;
+  }
+
+  .stageWinners .winnerSlot {
+    min-height: 120px;
   }
 
   .winnerSlot {
@@ -1265,6 +1326,268 @@
   }
 }
 
+/* Confirm bar under the config header (New event). */
+.pageConfirm {
+  padding: 16px clamp(20px, 4vw, 64px) 0;
+  display: flex;
+  justify-content: center;
+}
+
+/* Entries are locked while a draw is in progress. */
+.entryFieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.entryFieldset:disabled {
+  opacity: 0.5;
+}
+
+.lockNotice {
+  margin-bottom: 18px;
+  padding: 16px;
+  display: grid;
+  gap: 8px;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  background: var(--background);
+}
+
+.lockNotice strong {
+  font-size: 15px;
+}
+
+.lockNotice > span {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.lockNotice .sampleButton {
+  margin-top: 6px;
+}
+
+.lockNotice .restartConfirm {
+  width: 100%;
+  margin-top: 6px;
+  align-items: stretch;
+  flex-direction: column;
+}
+
+/* Keyboard and clicker hint under the stage buttons. */
+.keyHint {
+  margin-top: 16px;
+  color: var(--muted);
+  font-size: 13px;
+  text-align: center;
+}
+
+.keyHint kbd {
+  padding: 1px 6px;
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  color: var(--text);
+  font-family: var(--font-geist-mono);
+  font-size: 12px;
+}
+
+@media (hover: none) {
+  .keyHint {
+    display: none;
+  }
+}
+
+/* Finished draw: the winners take the stage, centred and sized by count. */
+.stageComplete .stage {
+  padding: 12px 0 24px;
+}
+
+.completeState {
+  width: 100%;
+}
+
+.publicStage .completeState h1 {
+  margin: 0 0 clamp(20px, 3vh, 40px);
+}
+
+.stageWinners {
+  width: 100%;
+}
+
+.stageWinners .winnerSlot {
+  min-height: var(--winner-height);
+}
+
+.winnersLarge {
+  --winner-width: clamp(220px, 26vw, 420px);
+  --winner-height: clamp(150px, 26vh, 300px);
+  --winner-number: clamp(48px, min(9vh, 6vw), 120px);
+  --winner-name: clamp(17px, 1.8vw, 28px);
+}
+
+.winnersMedium {
+  --winner-width: clamp(180px, 20vw, 300px);
+  --winner-height: clamp(120px, 18vh, 210px);
+  --winner-number: clamp(36px, min(6vh, 4vw), 80px);
+  --winner-name: clamp(15px, 1.4vw, 22px);
+}
+
+.winnersSmall {
+  --winner-width: clamp(140px, 14vw, 220px);
+  --winner-height: clamp(96px, 12vh, 150px);
+  --winner-number: clamp(26px, min(4vh, 2.8vw), 52px);
+  --winner-name: clamp(13px, 1.1vw, 18px);
+}
+
+.winnersCompact {
+  --winner-width: clamp(110px, 10vw, 170px);
+  --winner-height: 88px;
+  --winner-number: clamp(20px, 1.9vw, 34px);
+  --winner-name: 13px;
+}
+
+.winnersCompact .winnerSlot {
+  padding: 12px;
+}
+
+/* Full screen presentation: hide controls only the operator needs. */
+.presenting .operatorOnly {
+  display: none;
+}
+
+/* In the header, keep the space so the event name stays centred. */
+.presenting .drawHeader .operatorOnly {
+  display: revert;
+  visibility: hidden;
+}
+
+.presenting .publicStage {
+  min-height: calc(100dvh - 72px);
+}
+
+/* Event name and winner count on the prepare screen. */
+.eventFields {
+  margin-bottom: 28px;
+  display: grid;
+  gap: 18px;
+}
+
+.eventFields .field input {
+  background: var(--background);
+}
+
+/* − number + picker. */
+.stepperField {
+  display: grid;
+}
+
+.stepper {
+  display: grid;
+  grid-template-columns: 50px minmax(0, 1fr) 50px;
+  min-height: 50px;
+  overflow: hidden;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  background: var(--background);
+}
+
+.stepper:focus-within {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 3px;
+}
+
+.stepper button {
+  border: 0;
+  background: var(--surface-strong);
+  color: var(--text);
+  font: inherit;
+  font-size: 22px;
+  font-weight: 500;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.stepper button:disabled {
+  color: var(--muted);
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.stepper button:active:not(:disabled) {
+  background: var(--line);
+}
+
+.stepper input {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  border-inline: 1px solid var(--line-strong);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-family: var(--font-geist-mono);
+  font-size: 18px;
+  text-align: center;
+}
+
+.stepper input:focus-visible {
+  outline: 0;
+}
+
+.stepper input[aria-invalid="true"] {
+  color: var(--error);
+}
+
+.blockError {
+  margin-top: 18px;
+  padding: 12px 14px;
+  border: 1px solid var(--error);
+  border-radius: 12px;
+  color: var(--error);
+  font-size: 14px;
+  font-weight: 560;
+  line-height: 1.45;
+}
+
+.warning {
+  margin-top: 16px;
+  padding: 12px 14px;
+  border: 1px solid color-mix(in srgb, var(--error) 45%, var(--line));
+  border-radius: 12px;
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+/* Entries marked absent, shown so the room can see who was skipped. */
+.absentList {
+  margin-top: 18px;
+  color: var(--muted);
+  font-size: clamp(14px, 1.3vw, 18px);
+  text-align: center;
+}
+
+.completeActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+.publicStage .completeActions .secondaryButton {
+  min-width: 0;
+  min-height: 54px;
+  font-size: 16px;
+}
+
+@media (max-width: 560px) {
+  .completeActions .secondaryButton {
+    flex: 1 1 calc(50% - 5px);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .drawnEntrant {
     animation: none;
@@ -1277,7 +1600,8 @@
   .resetButton,
   .importButton,
   .primaryButton,
-  .secondaryButton {
+  .secondaryButton,
+  .dangerButton {
     transition: none;
   }
 }

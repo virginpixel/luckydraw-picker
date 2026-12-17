@@ -20,6 +20,8 @@ export type DrawState = {
   entries: Entry[];
   available: Entry[];
   winners: (Entry | null)[];
+  // Entries marked absent during the draw, in the order they were removed.
+  absent: Entry[];
   current: Entry | null;
   isRolling: boolean;
   entryMode: EntryMode;
@@ -31,6 +33,9 @@ export type DrawState = {
 };
 
 const storageKey = "lucky-draw-state-v2";
+
+// Upper limit for the Numbers entry source.
+export const MAX_NUMBER_ENTRIES = 10000;
 
 export const mockEntries: Entry[] = [
   { id: "demo-0142", value: "0142", name: "Maya Patel" },
@@ -66,6 +71,7 @@ export const initialDrawState: DrawState = {
   entries: defaultNumberEntries,
   available: defaultNumberEntries,
   winners: [],
+  absent: [],
   current: null,
   isRolling: false,
   entryMode: "numbers",
@@ -101,6 +107,11 @@ function isStoredState(value: unknown): value is DrawState {
   );
 }
 
+// State saved by an older version has no absent list.
+function withDefaults(state: DrawState): DrawState {
+  return { ...state, absent: Array.isArray(state.absent) ? state.absent : [] };
+}
+
 function emitChange() {
   listeners.forEach((listener) => listener());
 }
@@ -116,7 +127,7 @@ function loadStorage() {
     if (stored) {
       const parsed: unknown = JSON.parse(stored);
       if (isStoredState(parsed)) {
-        memoryState = parsed;
+        memoryState = withDefaults(parsed);
       }
     }
   } catch {
@@ -137,7 +148,7 @@ function subscribe(listener: () => void) {
       try {
         const parsed: unknown = JSON.parse(event.newValue);
         if (isStoredState(parsed)) {
-          memoryState = parsed;
+          memoryState = withDefaults(parsed);
           emitChange();
         }
       } catch {
@@ -289,4 +300,62 @@ export function randomEntry(entries: Entry[], excludedId?: string) {
     selected = entries[Math.floor(Math.random() * entries.length)];
   }
   return selected;
+}
+
+// True when the pool is the built-in sample list (shown so people can preview a draw).
+export function isSampleEntries(entries: Entry[]) {
+  return entries.length > 0 && entries.every((entry) => entry.id.startsWith("demo-"));
+}
+
+// True once the draw has started changing the pool: a winner confirmed or an entry marked absent.
+export function drawInProgress(state: DrawState) {
+  return (
+    state.winners.some(Boolean) ||
+    state.available.length !== state.entries.length ||
+    Boolean(state.current) ||
+    state.isRolling
+  );
+}
+
+// Puts every entry back and empties the winner slots, keeping the event and entries.
+export function clearDraw(state: DrawState): DrawState {
+  return {
+    ...state,
+    available: state.entries,
+    winners: Array.from({ length: state.event?.winnerCount ?? 0 }, () => null),
+    absent: [],
+    current: null,
+    isRolling: false,
+    message: `${state.entries.length} entries ready to draw`,
+    error: "",
+  };
+}
+
+// Plain-text and CSV versions of the results, for copying or saving after a draw.
+export function resultsText(state: DrawState) {
+  const lines = [state.event?.name ?? "Lucky draw", ""];
+  state.winners.forEach((winner, index) => {
+    if (winner) {
+      lines.push(`${index + 1}. ${winner.value}${winner.name ? ` ${winner.name}` : ""}`);
+    }
+  });
+  if (state.absent.length > 0) {
+    lines.push("", `Marked absent: ${state.absent.map((entry) => entry.value).join(", ")}`);
+  }
+  return lines.join("\n");
+}
+
+function csvCell(value: string) {
+  return /[",\n]/.test(value) ? `"${value.replace(/"/g, '""')}"` : value;
+}
+
+export function resultsCsv(state: DrawState) {
+  const rows = [["result", "position", "number", "name"]];
+  state.winners.forEach((winner, index) => {
+    if (winner) rows.push(["winner", String(index + 1), winner.value, winner.name ?? ""]);
+  });
+  state.absent.forEach((entry, index) => {
+    rows.push(["absent", String(index + 1), entry.value, entry.name ?? ""]);
+  });
+  return rows.map((row) => row.map(csvCell).join(",")).join("\r\n");
 }

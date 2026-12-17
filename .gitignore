@@ -40,3 +40,7 @@ dev-server*.log
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# design review output
+/.impeccable/
+/.unslop-anything/

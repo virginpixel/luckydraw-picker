@@ -14,6 +14,9 @@
   --accent-text: #486b16;
   --error: #a33f36;
   --page-white: #f8f9f5;
+  --focus-ring: #486b16;
+  --danger: #a33f36;
+  --danger-ink: #ffffff;
 }
 
 :root[data-theme="dark"] {
@@ -32,6 +35,9 @@
   --accent-text: #b9e765;
   --error: #f1887d;
   --page-white: #171a17;
+  --focus-ring: #c8f273;
+  --danger: #f1887d;
+  --danger-ink: #1a0b09;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -51,6 +57,9 @@
     --accent-text: #b9e765;
     --error: #f1887d;
     --page-white: #171a17;
+    --focus-ring: #c8f273;
+    --danger: #f1887d;
+    --danger-ink: #1a0b09;
   }
 }
 
@@ -81,9 +90,10 @@ a {
 }
 
 button:focus-visible,
+a:focus-visible,
 input:focus-visible,
 textarea:focus-visible {
-  outline: 3px solid color-mix(in srgb, var(--accent) 75%, transparent);
+  outline: 3px solid var(--focus-ring);
   outline-offset: 3px;
 }
 

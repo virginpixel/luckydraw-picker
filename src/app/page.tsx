@@ -1,12 +1,18 @@
 "use client";
 
-import { ChangeEvent, FormEvent, useRef, useState } from "react";
+import { ChangeEvent, FormEvent, useCallback, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import ConfirmBar from "./confirm-bar";
+import NumberStepper from "./number-stepper";
 import {
+  clearDraw,
+  drawInProgress,
   entriesFromText,
   Entry,
   EntryMode,
   initialDrawState,
+  isSampleEntries,
+  MAX_NUMBER_ENTRIES,
   mockEntries,
   numberedEntries,
   parseEntriesCsv,
@@ -21,6 +27,16 @@ export default function Home() {
   const [eventName, setEventName] = useState("");
   const [winnerCount, setWinnerCount] = useState("3");
   const [setupError, setSetupError] = useState("");
+  const [confirming, setConfirming] = useState<"new-event" | "clear-winners" | null>(
+    null,
+  );
+  const [nameDraft, setNameDraft] = useState<string | null>(null);
+  const [invalidFields, setInvalidFields] = useState<Record<string, boolean>>({});
+  const setFieldInvalid = useCallback((field: string, invalid: boolean) => {
+    setInvalidFields((fields) =>
+      fields[field] === invalid ? fields : { ...fields, [field]: invalid },
+    );
+  }, []);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   function resetEntries(entries: Entry[], message: string) {
@@ -68,6 +84,7 @@ export default function Home() {
   }
 
   function startNewEvent() {
+    setConfirming(null);
     setState(initialDrawState);
     setEventName("");
     setWinnerCount("3");
@@ -152,7 +169,7 @@ export default function Home() {
   }
 
   function updateNumberTotal(total: number) {
-    const safeTotal = Math.min(100, Math.max(1, total));
+    const safeTotal = Math.min(MAX_NUMBER_ENTRIES, Math.max(1, total));
     const entries = numberedEntries(safeTotal);
     setState((current) => ({
       ...current,
@@ -168,6 +185,28 @@ export default function Home() {
       message: `Numbers 1 to ${safeTotal} ready`,
       error: "",
     }));
+  }
+
+  function renameEvent(name: string) {
+    setNameDraft(name);
+    const trimmed = name.trim();
+    if (trimmed) {
+      setState((current) =>
+        current.event ? { ...current, event: { ...current.event, name: trimmed } } : current,
+      );
+    }
+  }
+
+  function updateWinnerCount(count: number) {
+    setState((current) =>
+      current.event
+        ? {
+            ...current,
+            event: { ...current.event, winnerCount: count },
+            winners: Array.from({ length: count }, () => null),
+          }
+        : current,
+    );
   }
 
   if (!hydrated) {
@@ -236,6 +275,15 @@ export default function Home() {
     );
   }
 
+  const locked = drawInProgress(state);
+  const confirmedCount = state.winners.filter(Boolean).length;
+  const sample = state.entryMode === "csv" && isSampleEntries(state.entries);
+  const tooManyWinners =
+    state.entries.length > 0 && state.event.winnerCount > state.entries.length;
+  const hasInvalidField = Object.values(invalidFields).some(Boolean);
+  const canStart =
+    locked || (state.entries.length > 0 && !tooManyWinners && !hasInvalidField);
+
   return (
     <main className={`${styles.page} ${styles.configPage}`}>
       <header className={styles.configHeader}>
@@ -250,11 +298,27 @@ export default function Home() {
         </div>
         <div className={styles.configHeaderActions}>
           <ThemeToggle />
-          <button className={styles.resetButton} onClick={startNewEvent} type="button">
+          <button
+            className={styles.resetButton}
+            onClick={() => setConfirming("new-event")}
+            type="button"
+          >
             New event
           </button>
         </div>
       </header>
+
+      {confirming === "new-event" ? (
+        <div className={styles.pageConfirm}>
+          <ConfirmBar
+            title="Start a new event?"
+            detail="This clears the event name, the entries and any winners."
+            confirmLabel="Start new event"
+            onConfirm={startNewEvent}
+            onCancel={() => setConfirming(null)}
+          />
+        </div>
+      ) : null}
 
       <section className={styles.configShell}>
         <div className={styles.configIntro}>
@@ -264,14 +328,70 @@ export default function Home() {
         </div>
 
         <div className={styles.configPanel}>
-          <div className={styles.modeSelector} aria-label="Entry source">
+          <div className={styles.eventFields}>
+            <div className={styles.field}>
+              <label htmlFor="config-event-name">Event name</label>
+              <input
+                id="config-event-name"
+                value={nameDraft ?? state.event.name}
+                onChange={(input) => renameEvent(input.target.value)}
+                onBlur={() => setNameDraft(null)}
+                autoComplete="off"
+              />
+            </div>
+            <div className={styles.field}>
+              <label htmlFor="config-winner-count">Winners</label>
+              <NumberStepper
+                id="config-winner-count"
+                label="Winners"
+                value={state.event.winnerCount}
+                min={1}
+                max={1000}
+                onChange={updateWinnerCount}
+                onValidityChange={(invalid) => setFieldInvalid("winners", invalid)}
+                disabled={locked}
+              />
+            </div>
+          </div>
+
+          {locked ? (
+            <div className={styles.lockNotice}>
+              <strong>Draw in progress</strong>
+              <span>
+                {confirmedCount} {confirmedCount === 1 ? "winner" : "winners"} confirmed.
+                Entries and the winner count are locked so the results stay as drawn.
+              </span>
+              {confirming === "clear-winners" ? (
+                <ConfirmBar
+                  title="Clear the draw?"
+                  detail="All confirmed winners are cleared and every entry goes back in the pool."
+                  confirmLabel="Clear draw"
+                  onConfirm={() => {
+                    setConfirming(null);
+                    setState(clearDraw);
+                  }}
+                  onCancel={() => setConfirming(null)}
+                />
+              ) : (
+                <button
+                  className={styles.sampleButton}
+                  onClick={() => setConfirming("clear-winners")}
+                  type="button"
+                >
+                  Clear draw to edit entries
+                </button>
+              )}
+            </div>
+          ) : null}
+          <fieldset className={styles.entryFieldset} disabled={locked}>
+          <div className={styles.modeSelector} role="group" aria-label="Entry source">
             <button
               type="button"
               aria-pressed={state.entryMode === "numbers"}
               onClick={() => selectMode("numbers")}
             >
               Numbers
-              <span>1 to 100</span>
+              <span>1 to N</span>
             </button>
             <button
               type="button"
@@ -294,10 +414,14 @@ export default function Home() {
           {state.entryMode === "csv" ? (
             <div className={styles.modePanel}>
               <div className={styles.fileMeta}>
-                <span className={styles.fileBadge}>CSV</span>
+                <span className={styles.fileBadge}>{sample ? "Demo" : "CSV"}</span>
                 <div>
-                  <strong>{state.fileName}</strong>
-                  <span>{state.entries.length} valid entries</span>
+                  <strong>{sample ? "Sample entries" : state.fileName}</strong>
+                  <span>
+                    {sample
+                      ? `${state.entries.length} sample names to preview the draw`
+                      : `${state.entries.length} valid entries`}
+                  </span>
                 </div>
               </div>
               <input
@@ -324,7 +448,9 @@ export default function Home() {
                 </a>
               </div>
               <p className={styles.helperText}>
-                Required: number. Optional: name.
+                {sample
+                  ? "Import your CSV to replace the sample. Required: number. Optional: name."
+                  : "Required: number. Optional: name."}
               </p>
             </div>
           ) : null}
@@ -349,44 +475,37 @@ export default function Home() {
 
           {state.entryMode === "numbers" ? (
             <div className={styles.modePanel}>
-              <div className={styles.rangeHeading}>
-                <label htmlFor="number-range">Number of entries</label>
-                <input
-                  aria-label="Number of entries"
-                  type="number"
-                  min="1"
-                  max="100"
+              <div className={styles.field}>
+                <label htmlFor="number-total">Number of entries</label>
+                <NumberStepper
+                  id="number-total"
+                  label="Number of entries"
                   value={state.numberTotal}
-                  onChange={(input) => {
-                    const total = Number(input.target.value);
-                    if (Number.isInteger(total) && total >= 1 && total <= 100) {
-                      updateNumberTotal(total);
-                    }
-                  }}
+                  min={1}
+                  max={MAX_NUMBER_ENTRIES}
+                  onChange={updateNumberTotal}
+                  onValidityChange={(invalid) => setFieldInvalid("entries", invalid)}
                 />
               </div>
-              <input
-                id="number-range"
-                className={styles.rangeInput}
-                type="range"
-                min="1"
-                max="100"
-                value={state.numberTotal}
-                onChange={(input) => updateNumberTotal(Number(input.target.value))}
-              />
-              <div className={styles.rangeScale}>
-                <span>1</span>
-                <span>100</span>
-              </div>
-              <p className={styles.helperText}>
-                Creates the ordered entries 1 through {state.numberTotal}.
-              </p>
+              {invalidFields.entries ? null : (
+                <p className={styles.helperText}>
+                  Creates the ordered entries 1 through {state.numberTotal}.
+                </p>
+              )}
             </div>
           ) : null}
+          </fieldset>
 
           {state.error ? (
             <p className={styles.error} role="alert">
               {state.error}
+            </p>
+          ) : null}
+          {!locked && tooManyWinners ? (
+            <p className={styles.blockError} role="alert">
+              {state.event.winnerCount} winners but only {state.entries.length}{" "}
+              {state.entries.length === 1 ? "entry" : "entries"}. Lower the winners or add
+              more entries to start.
             </p>
           ) : null}
           <div className={styles.configSummary}>
@@ -403,9 +522,9 @@ export default function Home() {
             className={styles.primaryButton}
             onClick={() => router.push("/draw")}
             type="button"
-            disabled={state.entries.length === 0}
+            disabled={!canStart}
           >
-            Start draw
+            {locked ? "Resume draw" : "Start draw"}
           </button>
         </div>
       </section>
