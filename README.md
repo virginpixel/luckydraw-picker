@@ -24,6 +24,29 @@ npm run dev
 
 Open `http://localhost:3000`.
 
+## Offline use
+
+The app works without internet in two ways.
+
+**From the website.** Open the site once while online. The service worker saves the whole app in the browser. After that it opens and runs with no internet. In Chrome or Edge you can also click the install icon in the address bar to get it as a desktop app.
+
+**From this folder.** Run once while online:
+
+```bash
+npm install
+npm run build
+```
+
+Then at any time, with no internet:
+
+```bash
+npm run offline
+```
+
+Open `http://localhost:3000`.
+
+Draw data is kept in the browser's local storage, so nothing is sent anywhere.
+
 ## CSV format
 
 ```csv
